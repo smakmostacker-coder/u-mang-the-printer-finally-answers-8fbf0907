@@ -18,3 +18,13 @@ node main.ts   # writes entry.txt to $MAKEFUN_OUTPUT_DIR (default /output)
 `main.ts` runs on Node 22 with the standard library only. It guards the line
 against the competition gate (1–240 characters, a single line, not only
 whitespace) and writes it to `entry.txt`.
+
+## How it works
+
+`main.ts` holds the line in `LINE`, trims it once into `ENTRY`, then runs it
+through `validate()` before writing anything. The caps live in named
+constants (`MIN_CHARS`, `MAX_CHARS`) that mirror the gate, and each rule
+fails with its own specific error — empty, too long, line break, or only
+whitespace — so a rejected line says exactly which rule it broke. Only a
+line that passes every check is written to
+`$MAKEFUN_OUTPUT_DIR/entry.txt` (default `/output/entry.txt`).

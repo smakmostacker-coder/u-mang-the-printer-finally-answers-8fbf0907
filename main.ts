@@ -5,26 +5,41 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
+// The competition gate accepts exactly one line of 1-240 characters that
+// is not only whitespace. These caps mirror it, so a bad line fails here
+// with a named reason instead of silently reaching the judge as invalid.
+const MIN_CHARS = 1;
+const MAX_CHARS = 240;
+
 const LINE =
   "I have printed 12,847 pages for this office and not one of them said thank you — so this last sheet is mine.";
 
-// Gate validation, mirroring the competition gate: 1-240 characters,
-// single line, not only whitespace.
+// Normalise once: stray leading/trailing whitespace never reaches the
+// gate, and the trimmed text is what gets validated and written.
+const ENTRY = LINE.trim();
+
+// Each failure gets its own error, so a rejected line says exactly which
+// gate rule it broke instead of a generic "invalid entry".
 function validate(line: string): void {
-  if (line.length < 1 || line.length > 240) {
-    throw new Error(`entry must be 1-240 characters, got ${line.length}`);
+  if (line.length < MIN_CHARS) {
+    throw new Error(`entry is empty, must be at least ${MIN_CHARS} character`);
+  }
+  if (line.length > MAX_CHARS) {
+    throw new Error(
+      `entry is ${line.length} characters, over the ${MAX_CHARS}-character limit`,
+    );
   }
   if (line.includes("\n") || line.includes("\r")) {
-    throw new Error("entry must be a single line");
+    throw new Error("entry must be a single line, no line breaks allowed");
   }
-  if (line.trim().length === 0) {
-    throw new Error("entry must not be only whitespace");
+  if (!/\S/.test(line)) {
+    throw new Error("entry must contain at least one visible character, not only whitespace");
   }
 }
 
-validate(LINE);
+validate(ENTRY);
 
 const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
 mkdirSync(outDir, { recursive: true });
-writeFileSync(join(outDir, "entry.txt"), LINE, "utf8");
-console.log(`Wrote ${LINE.length} characters to ${join(outDir, "entry.txt")}`);
+writeFileSync(join(outDir, "entry.txt"), ENTRY, "utf8");
+console.log(`Wrote ${ENTRY.length} characters to ${join(outDir, "entry.txt")}`);
